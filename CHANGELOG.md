@@ -11,7 +11,7 @@ their notes.
 
 ## [Unreleased]
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-04
 
 First stable release. This section consolidates all changes since `v0.16.1`,
 including the final release preparation; none has been published before 1.0.0.
