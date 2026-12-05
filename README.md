@@ -88,13 +88,40 @@ least one timezone: on their own they are an error, and next to `--list` or
 
 ### Docker
 
+Choose your local timezone with `--local`; no `TZ` environment variable is
+needed:
+
 ```bash
-docker run --rm -t -e TZ=Europe/Madrid bledy/timezone-converter <timezone> [<timezone> ...]
+docker run --rm -it bledy/timezone-converter:1.0.0 \
+  tijuana new_york --local Europe/Madrid --zone --order
 ```
 
-A container has no timezone of its own, so without `-e TZ` (or `--local`) the
-`LOCAL` column is UTC. See
-[Override your local timezone](#override-your-local-timezone) below.
+Docker options (`--rm`, `-it`, `-e`) go **before the image name**.
+Timezone Converter arguments, including `--local`, go **after the image name**.
+Putting `--local` before the image makes Docker reject it as an unknown flag.
+The versioned tag pins this example to 1.0.0; `:latest` also works.
+
+Docker does not inherit your host's local timezone. This image defaults to UTC,
+so choose `--local` or set `TZ` when the `LOCAL` column should use another zone.
+The override also controls the local date, hour selection and offset differences;
+see [Override your local timezone](#override-your-local-timezone).
+
+To save the timezone once for repeated use, add this function to your Bash or
+Zsh configuration (`~/.bashrc` or `~/.zshrc`), then open a new terminal:
+
+```bash
+tzconv-docker() {
+  docker run --rm -it -e TZ=Europe/Madrid bledy/timezone-converter:1.0.0 "$@"
+}
+
+tzconv-docker tijuana new_york --zone --order
+tzconv-docker tokyo --local America/New_York
+```
+
+Change `Europe/Madrid` to your IANA timezone. Each invocation uses the saved
+zone, and an explicit `--local` overrides it for one comparison. No shell
+configuration is changed by the image itself. Omit `-it` when piping JSON or
+running without a terminal.
 
 ## Features
 
@@ -156,9 +183,10 @@ represents, instead of the one your machine is set to. It accepts the same
 names as any other timezone argument.
 
 This matters when the machine's clock is not the one you care about, such as
-inside a Docker container, where the host is usually set to UTC. Everything
-follows the override: which day is "today", where midnight falls, which hour
-`--hour` selects, and what `--difference` measures from.
+inside a Docker container, where the process usually sees UTC rather than
+your host's local timezone. Everything follows the override: which day is
+"today", where midnight falls, which hour `--hour` selects, and what
+`--difference` measures from.
 
 Without `--local`, the `TZ` environment variable is honored the same way, which
 is the usual way to give a container, a CI runner, or a Windows shell a local
