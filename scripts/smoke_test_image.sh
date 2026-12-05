@@ -31,7 +31,7 @@ expect() {
             return
         fi
     done
-    echo "FAIL: $description -> expected one of: $*, got: $actual" >&2
+    echo "❌ ERROR — $description -> expected one of: $*, got: $actual" >&2
     exit 1
 }
 
@@ -49,3 +49,23 @@ expect 'TZ=Europe/Madrid' "$(local_column -e TZ=Europe/Madrid)" \
 expect 'TZ=Europe/Madrid without the OS timezone database' \
     "$(local_column -e TZ=Europe/Madrid -e TZDIR=/nonexistent -e PYTHONTZPATH=)" \
     'Europe/Madrid CET' 'Europe/Madrid CEST'
+
+# Application options belong after the image name. A fixed date/hour makes
+# the documented --local behavior independent of today's DST season.
+local_override() {
+    docker run --rm "$@" "$image" tijuana new_york \
+        --local Europe/Madrid --zone --order \
+        --date 2026-06-01 --hour 12 --format json |
+        python3 -c '
+import json, sys
+payload = json.load(sys.stdin)
+column = payload["columns"][0]
+print(column["zone"], column["abbreviation"], payload["rows"][0]["times"][0])
+'
+}
+
+expect '--local without TZ' "$(local_override)" \
+    'Europe/Madrid CEST 2026-06-01T12:00:00+02:00'
+expect '--local overrides conflicting TZ' \
+    "$(local_override -e TZ=Pacific/Honolulu)" \
+    'Europe/Madrid CEST 2026-06-01T12:00:00+02:00'
