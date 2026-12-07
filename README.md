@@ -59,32 +59,48 @@ pip install -U timezone-converter
 
 ## Usage
 
+See what time it is in Tijuana and New York when it’s 2 PM today in your local timezone.
+
 ```bash
-timezone-converter <timezone> [<timezone> ...]
+timezone-converter tijuana new_york --hour 14
 ```
 
-The short alias `tzconv` also works, if you prefer less typing.
+- **Command** — `timezone-converter` runs the program. You can also use `tzconv`.
+- **Timezones** — Replace `tijuana` and `new_york` with one or more timezone names,
+  separated by spaces. Both `new_york` and the full name `America/New_York` work.
+- **Option and value** — `--hour` selects a local hour. Change `14` to any hour
+  from `0` to `23`, or leave out `--hour 14` to compare the whole day.
 
-Useful flags:
+### Find a timezone
+
+This search returns `new_york`, a name you can use in a comparison.
 
 ```bash
-timezone-converter tijuana new_york --zone
-timezone-converter tijuana new_york --order
-timezone-converter tijuana --hour 14
-timezone-converter tijuana --date 2026-03-08
-timezone-converter tijuana --local madrid
-timezone-converter tijuana --format json
-timezone-converter tijuana --difference
 timezone-converter --search york
-timezone-converter --list tbd
-timezone-converter --version
 ```
 
-`--list`, `--search`, and comparing timezones are three separate modes, so
-only one of them can be used at a time. The flags that modify a comparison
-(`--zone`, `--hour`, `--date`, `--local`, `--order`, `--difference`) need at
-least one timezone: on their own they are an error, and next to `--list` or
-`--search` they are ignored with a warning.
+Replace `york` with your own search term. To browse names alphabetically,
+run `timezone-converter --list`.
+
+### Options
+
+Add comparison options after one or more timezone names. Run `--search`,
+`--list`, `--help`, and `--version` as separate commands, each with just
+`timezone-converter` and the option shown below.
+
+| Option (with example values) | What it does |
+| --- | --- |
+| `--hour 14` | Show 2 PM in your local timezone and the corresponding time in each other zone. Omit the number for the current hour. |
+| `--date 2026-03-08` | Compare a specific local day. Enter the date as `YYYY-MM-DD`. |
+| `--local madrid` | Use Madrid as the local timezone for this comparison. |
+| `--zone` | Add timezone abbreviations such as PST or EDT to the column headings. |
+| `--difference` | Show how many hours ahead of or behind local time each zone is. |
+| `--order` | Sort columns by time difference, with the zones closest to local time first. |
+| `--format json` | Output the comparison as JSON. The default format is a table. |
+| `--search york` | Find timezone names that closely match the search term. |
+| `--list t` | List names starting with T. Omit the letter to list all names. |
+| `--help` | Show command syntax and all options, including their short forms. |
+| `--version` | Show the installed program and timezone database versions. |
 
 ### Docker
 
