@@ -80,11 +80,13 @@ def test_hour_rejects_the_current_hour_marker():
         _hour_value(str(CURRENT_HOUR))
 
 
-def test_invalid_list_letter_exits_two_with_message_on_stderr(capsys):
+@pytest.mark.parametrize('letters', ('a1', 'a-b', 'a b'))
+def test_invalid_list_letter_exits_two_with_message_on_stderr(capsys, letters):
+    # Punctuation is rejected too, so the message cannot single out numbers.
     with pytest.raises(SystemExit) as exit_info:
-        build_parser().parse_args(['--list', 'a1'])
+        build_parser().parse_args(['--list', letters])
     assert exit_info.value.code == 2
-    assert 'cannot contain numbers' in capsys.readouterr().err
+    assert 'must be letters only' in capsys.readouterr().err
 
 
 def test_build_parser_defaults():
@@ -429,6 +431,29 @@ def test_date_conversion_overflow_is_a_clean_error(
     captured = capsys.readouterr()
     assert captured.out == ''
     assert '❌ ERROR' in captured.err
+    assert 'outside the supported' in captured.err
+    assert 'Traceback' not in captured.err
+
+
+@pytest.mark.parametrize('output_format', ('table', 'json'))
+@pytest.mark.parametrize('day', ('9999-12-31', '0001-01-01'))
+def test_date_overflow_in_the_machine_zone_is_a_clean_error(
+    monkeypatch,
+    capsys,
+    output_format,
+    day,
+):
+    # Without --local or TZ the machine's own zone goes through the C
+    # library's localtime, which fails near datetime's limits with
+    # ValueError rather than OverflowError. That used to escape as a
+    # traceback. Deliberately unpatched: the real conversion is under test.
+    monkeypatch.setattr(
+        'sys.argv',
+        ['tz', 'london', '--date', day, '--format', output_format],
+    )
+    assert main() == 1
+    captured = capsys.readouterr()
+    assert captured.out == ''
     assert 'outside the supported' in captured.err
     assert 'Traceback' not in captured.err
 

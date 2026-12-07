@@ -24,11 +24,25 @@ from timezone_converter.helper import local_timezone
 CURRENT_HOUR = -1
 
 
+def _machine_astimezone(value: datetime) -> datetime:
+    # The no-argument ``astimezone`` asks the C library's ``localtime`` for the
+    # machine's offset, and its range is narrower than ``datetime``'s: near
+    # year 1 or 9999 it raises ``ValueError`` ("year 10000 is out of range"),
+    # and a platform ``localtime`` that rejects a timestamp raises ``OSError``.
+    # Both mean the same thing as the ``OverflowError`` that zone arithmetic
+    # raises at those limits, which ``main`` reports as a clean error instead
+    # of a traceback, so present them that way.
+    try:
+        return value.astimezone()
+    except (ValueError, OSError) as error:
+        raise OverflowError(str(error)) from error
+
+
 def _to_local(instant: datetime) -> datetime:
     # Single seam for the machine-local conversion. Production uses the
     # no-argument ``astimezone`` so it tracks DST; tests monkeypatch this to
     # pin a specific zone across platforms (``time.tzset`` is POSIX only).
-    return instant.astimezone()
+    return _machine_astimezone(instant)
 
 
 class ComparisonView(Helper):
@@ -116,7 +130,7 @@ class ComparisonView(Helper):
             chosen_day.day,
         )
         if self.local_zone is None:
-            self.base_instant = naive_midnight.astimezone()
+            self.base_instant = _machine_astimezone(naive_midnight)
         else:
             self.base_instant = naive_midnight.replace(tzinfo=self.local_zone)
 

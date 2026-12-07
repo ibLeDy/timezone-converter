@@ -47,7 +47,7 @@ def _list_letter(argument: str) -> List[str]:
     argument_set = set(argument.lower())
     if any(not arg.isalpha() for arg in argument_set):
         raise argparse.ArgumentTypeError(
-            'Values for --list cannot contain numbers',
+            'Values for --list must be letters only',
         )
     return sorted(argument_set)
 
