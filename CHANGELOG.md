@@ -11,6 +11,16 @@ their notes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A comparison against the machine's own timezone (no `--local`, no `TZ`)
+  for a date at the edge of the supported range, such as
+  `--date 9999-12-31`, printed a Python traceback. It now reports the same
+  "outside the supported timezone conversion range" error, with exit code 1,
+  that `--local` and `TZ` already gave.
+- `--list` with punctuation, such as `--list a-b`, said the value could not
+  contain numbers. It now says the value must be letters only.
+
 ## [1.0.0] - 2026-12-05
 
 First stable release. This section consolidates all changes since `v0.16.1`,

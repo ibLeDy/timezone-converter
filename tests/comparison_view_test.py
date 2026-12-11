@@ -857,3 +857,16 @@ def test_current_hour_is_the_machine_hour_without_an_override(
     _freeze_now(monkeypatch, _TEN_THIRTY_FOUR_UTC)
     local_timezone('America/New_York')  # EDT, UTC-4
     assert _make_view(['new_york'], hour=CURRENT_HOUR).hour == 6
+
+
+@pytest.mark.parametrize('error', (ValueError('year 10000'), OSError(22, 'bad')))
+def test_machine_local_conversion_errors_become_overflow(error):
+    # Platforms disagree on how localtime fails at the edges of its range;
+    # every failure must reach ``main`` as the OverflowError it handles.
+    class _Failing(datetime):
+        def astimezone(self, tz=None):
+            raise error
+
+    with pytest.raises(OverflowError) as exit_info:
+        comparison_view._machine_astimezone(_Failing(2026, 1, 1))
+    assert exit_info.value.__cause__ is error
